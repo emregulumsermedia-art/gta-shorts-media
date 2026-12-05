@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Pro edit compositor: phrase-synced shots, slow push-in + punch on each cut, clean grade,
+karaoke overlay, VO + ducked music + SFX. Usage: compose3.py v6|v7"""
+import subprocess, sys
+F = "/home/claude/footage2/"
+MONO = "hue=s=0.05,eq=contrast=1.2:brightness=-0.05"
+NIGHT = "eq=brightness=-0.2:contrast=1.12:saturation=0.6,colorbalance=bs=0.22:bm=0.12:rs=-0.08"
+def c(f, ss, cx=0.5, hf=1.0, fx=None, yoff=0.0, fit=False): return (f, ss, cx, hf, fx, yoff, fit)
+
+# (start_time, clip) ; each shot runs until the next start
+SHOTS = {
+ "v6": [
+  (0.00, c("emerus_drive", 0.2, 0.42, fx=MONO)),
+  (2.88, c("container_cut", 0.4)),
+  (5.46, c("emerus_drive", 2.0, 0.62, fx=MONO)),
+  (8.00, c("emerus_drive", 4.4, 0.42, fx=MONO)),
+  (10.0, c("emerus_drive", 3.2, 0.55, fx=MONO)),
+  (12.04, c("port", 4.0)),
+  (13.88, c("lucia_grinder", 5.2, 0.52, 0.8)),
+  (15.71, c("container_prompt", 3.0, 0.55)),
+  (17.6, c("lucia_grinder", 7.0, 0.52, 0.8)),
+  (19.4, c("lucia_grinder", 10.5, 0.52, 0.8)),
+  (20.76, c("lucia_grinder", 14.6, 0.5, 0.8)),
+  (21.88, c("container_cut", 15.8)),
+  (23.14, c("emerus_drive", 0.9, 0.45, fx=MONO)),
+  (24.9, c("emerus_drive", 3.8, 0.5, fx=MONO)),
+  (27.76, c("port", 26.0)),
+ ],
+ "v9": [
+  (0.00, c("m_prompt", 0.2, fit=True)),
+  (2.07, c("m_dup2", 4.0, 0.5, 0.62, yoff=0.3)),
+  (4.06, c("m_prompt", 3.4, fit=True)),
+  (6.36, c("m_bank", 10.0, 0.55, 0.7, yoff=0.3)),
+  (8.37, c("m_vans", 2.6, 0.5, 0.85, yoff=0.15)),
+  (10.36, c("m_dup1", 6.0, 0.5, 0.62, yoff=0.3)),
+  (12.33, c("m_dup1", 11.0, 0.52, 0.62, yoff=0.3)),
+  (13.34, c("m_dup1", 16.5, 0.5, 0.62, yoff=0.3)),
+  (15.57, c("m_dup2", 8.0, 0.52, 0.62, yoff=0.3)),
+  (17.14, c("m_dup2", 13.0, 0.5, 0.62, yoff=0.3)),
+  (18.63, c("m_dup2", 17.5, 0.5, 0.62, yoff=0.3)),
+  (20.24, c("m_dup3", 3.0, 0.5, 0.58, yoff=0.4)),
+  (22.01, c("m_dup3", 9.0, 0.5, 0.58, yoff=0.4)),
+  (24.15, c("m_dup3", 14.0, 0.5, 0.58, yoff=0.4)),
+  (26.49, c("m_yasmani", 0.5, 0.45)),
+  (28.04, c("m_prompt", 6.6, fit=True)),
+  (29.84, c("m_yasmani", 4.0, 0.5)),
+  (31.85, c("m_sell", 9.0, 0.5, 0.64, yoff=0.36)),
+ ],
+ "v7": [
+  (0.00, c("ghostwin", 6.4, 0.5, 0.84, fx="eq=gamma=1.3:contrast=1.1")),
+  (1.68, c("ghostin", 8.7, 0.5, 0.84, fx="eq=gamma=1.3:contrast=1.1")),
+  (3.05, c("ufo_cut", 5.9, 0.58, 0.84)),
+  (5.04, c("lighthouse", 22.0, fx=NIGHT)),
+  (6.20, c("lighthouse", 12.0, fx=NIGHT)),
+  (8.29, c("lighthouse", 18.0, fx=NIGHT)),
+  (10.86, c("lighthouse", 25.0, fx=NIGHT)),
+  (13.30, c("lighthouse", 29.0, fx=NIGHT)),
+  (16.01, c("ghostroad", 3.0, 0.5, 0.84, fx="eq=gamma=1.3:contrast=1.1")),
+  (18.17, c("ghostroad", 6.5, 0.5, 0.84, fx="eq=gamma=1.3:contrast=1.1")),
+  (20.88, c("ghostcar", 16.0, 0.5, 0.84)),
+  (22.29, c("ghostwin", 6.9, 0.5, 0.84, fx="eq=gamma=1.3:contrast=1.1")),
+  (23.66, c("ghostcar", 21.5, 0.5, 0.84)),
+  (25.14, c("ufonews", 9.5, 0.5)),
+  (26.45, c("nightroad", 6.0)),
+  (28.75, c("nightroad", 12.0)),
+  (31.64, c("ufo_cut", 5.6, 0.58, 0.84)),
+  (33.56, c("ufo_cut", 8.8, 0.58, 0.84)),
+  (35.96, c("ufotower", 18.6, 0.72)),
+  (37.48, c("ufotower", 21.4, 0.72)),
+  (39.35, c("alien", 9.2, 0.69, 0.8)),
+  (42.10, c("alien", 1.0, 0.69, 0.8)),
+  (44.27, c("alien", 5.2, 0.69, 0.8)),
+  (45.65, c("ufo_laser", 12.6, 0.45)),
+  (49.31, c("ghostin", 9.5, 0.5, 0.84, fx="eq=gamma=1.3:contrast=1.1")),
+ ],
+}
+DUR = {"v6": 31.6, "v7": 52.9, "v9": 34.9}
+VO = {"v9": "/home/claude/vo2/money_b.mp3", "v6": "/home/claude/vo2/vader2_b.mp3", "v7": "/home/claude/vo2/creepy_b.mp3"}
+MUSIC = {"v9": "/home/claude/build/music/dark36.wav", "v6": "/home/claude/build/music/dark.wav", "v7": "/home/claude/build/music/eerie.wav"}
+SFX = {"v9": "/home/claude/build/music/sfx_v9.wav", "v6": "/home/claude/build/music/sfx_v6.wav", "v7": "/home/claude/build/music/sfx_v7.wav"}
+
+def run(key):
+    shots = SHOTS[key]; D = DUR[key]
+    fr = lambda t: round(t * 30)
+    ins, fl = [], []
+    for k, (t0, (f, ss, cx, hf, fx, yoff, fit)) in enumerate(shots):
+        t1 = shots[k + 1][0] if k + 1 < len(shots) else D
+        n = fr(t1) - fr(t0); d = n / 30
+        ins += ["-ss", str(ss), "-t", f"{d + 0.2:.3f}", "-i", F + f + ".mp4"]
+        ch = round(1080 * hf / 2) * 2; cw = round(ch * 9 / 16 / 2) * 2
+        x = min(max(0, round(1920 * cx - cw / 2)), 1920 - cw)
+        z = f"1.04+0.07*on/{n}+0.10*max(0,1-on/6)"
+        y = min(round(1080 * yoff / 2) * 2, 1080 - ch)
+        if fit:
+            chain = (f"[{k}:v]fps=30,split=2[fa{k}][fb{k}];[fa{k}]scale=-2:1920,crop=1080:1920,boxblur=30:3,eq=brightness=-0.15[bgb{k}];"
+                     f"[fb{k}]scale=1080:-2:flags=lanczos[fg{k}];[bgb{k}][fg{k}]overlay=0:(H-h)/2,scale=2160:3840:flags=lanczos,"
+                     f"zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,setsar=1")
+        else:
+            chain = (f"[{k}:v]fps=30,crop={cw}:{ch}:{x}:{y},scale=2160:3840:flags=lanczos,"
+                     f"zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,setsar=1")
+        if fx: chain += "," + fx
+        chain += f",eq=contrast=1.07:saturation=1.18,unsharp=5:5:0.6,trim=end_frame={n},setpts=PTS-STARTPTS[s{k}]"
+        fl.append(chain)
+    n = len(shots)
+    fl.append("".join(f"[s{k}]" for k in range(n)) + f"concat=n={n}:v=1:a=0[bg]")
+    ins += ["-i", f"/home/claude/build/ov_{key}.mov", "-i", VO[key], "-i", MUSIC[key], "-i", SFX[key]]
+    fl.append(f"[{n+1}:a]apad=whole_dur={D:.3f},asplit=2[v1][v2];"
+              f"[{n+2}:a]atrim=0:{D:.3f},volume=0.30,lowpass=f=9000[mv];[mv][v2]sidechaincompress=threshold=0.04:ratio=5:attack=15:release=350[md];"
+              f"[{n+3}:a]atrim=0:{D:.3f},volume=0.55[sx];"
+              f"[v1][md][sx]amix=inputs=3:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
+    fl.append(f"[bg][{n}:v]overlay=0:0:format=auto,format=yuv420p[out]")
+    out = f"/home/claude/build/GTA6_Short_{key}.mp4"
+    cmd = ["ffmpeg", "-loglevel", "error", "-y", *ins, "-filter_complex", ";".join(fl), "-map", "[out]", "-map", "[aout]",
+           "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+           "-maxrate", "14M", "-bufsize", "28M", "-r", "30", "-movflags", "+faststart", "-t", f"{D:.3f}", out]
+    subprocess.run(cmd, check=True); print(out)
+
+if __name__ == "__main__":
+    run(sys.argv[1])
