@@ -5,7 +5,7 @@ import subprocess, sys
 F = "/home/claude/footage2/"
 MONO = "hue=s=0.05,eq=contrast=1.2:brightness=-0.05"
 NIGHT = "eq=brightness=-0.2:contrast=1.12:saturation=0.6,colorbalance=bs=0.22:bm=0.12:rs=-0.08"
-def c(f, ss, cx=0.5, hf=1.0, fx=None, yoff=0.0, fit=False): return (f, ss, cx, hf, fx, yoff, fit)
+def c(f, ss, cx=0.5, hf=1.0, fx=None, yoff=0.0, fit=False, fz=False): return (f, ss, cx, hf, fx, yoff, fit, fz)
 
 # (start_time, clip) ; each shot runs until the next start
 SHOTS = {
@@ -25,6 +25,26 @@ SHOTS = {
   (23.14, c("emerus_drive", 0.9, 0.45, fx=MONO)),
   (24.9, c("emerus_drive", 3.8, 0.5, fx=MONO)),
   (27.76, c("port", 26.0)),
+ ],
+ "v10": [
+  (0.00, c("d_intro", 0.3, fit=True)),
+  (1.74, c("d_intro", 4.2, fit=True)),
+  (3.97, c("d_crouch", 7.5)),
+  (6.69, c("d_loot", 2.0, 0.45)),
+  (8.78, c("d_crouch", 4.0)),
+  (10.99, c("d_drop", 5.0)),
+  (12.52, c("d_wheel", 8.5, fit=True)),
+  (13.80, c("d_drop", 9.5)),
+  (16.11, c("d_dup", 3.0)),
+  (17.84, c("d_zoom", 1.75, fit=True, fz=True)),
+  (19.31, c("d_zoom", 2.9, fit=True, fz=True)),
+  (21.09, c("d_zoom", 4.5, fit=True, fz=True)),
+  (23.00, c("d_mont", 4.0)),
+  (25.03, c("d_mont", 9.5)),
+  (27.95, c("d_sell", 6.5, 0.45)),
+  (29.68, c("d_tyrone", 7.5)),
+  (31.29, c("d_intro", 6.0, fit=True)),
+  (33.27, c("d_dup", 10.0)),
  ],
  "v9": [
   (0.00, c("m_prompt", 0.2, fit=True)),
@@ -74,29 +94,30 @@ SHOTS = {
   (49.31, c("ghostin", 9.5, 0.5, 0.84, fx="eq=gamma=1.3:contrast=1.1")),
  ],
 }
-DUR = {"v6": 31.6, "v7": 52.9, "v9": 34.9}
-VO = {"v9": "/home/claude/vo2/money_b.mp3", "v6": "/home/claude/vo2/vader2_b.mp3", "v7": "/home/claude/vo2/creepy_b.mp3"}
-MUSIC = {"v9": "/home/claude/build/music/dark36.wav", "v6": "/home/claude/build/music/dark.wav", "v7": "/home/claude/build/music/eerie.wav"}
-SFX = {"v9": "/home/claude/build/music/sfx_v9.wav", "v6": "/home/claude/build/music/sfx_v6.wav", "v7": "/home/claude/build/music/sfx_v7.wav"}
+DUR = {"v10": 36.4, "v6": 31.6, "v7": 52.9, "v9": 34.9}
+VO = {"v10": "/home/claude/vo2/money2_b.mp3", "v9": "/home/claude/vo2/money_b.mp3", "v6": "/home/claude/vo2/vader2_b.mp3", "v7": "/home/claude/vo2/creepy_b.mp3"}
+MUSIC = {"v10": "/home/claude/build/music/dark37.wav", "v9": "/home/claude/build/music/dark36.wav", "v6": "/home/claude/build/music/dark.wav", "v7": "/home/claude/build/music/eerie.wav"}
+SFX = {"v10": "/home/claude/build/music/sfx_v10.wav", "v9": "/home/claude/build/music/sfx_v9.wav", "v6": "/home/claude/build/music/sfx_v6.wav", "v7": "/home/claude/build/music/sfx_v7.wav"}
 
 def run(key):
     shots = SHOTS[key]; D = DUR[key]
     fr = lambda t: round(t * 30)
     ins, fl = [], []
-    for k, (t0, (f, ss, cx, hf, fx, yoff, fit)) in enumerate(shots):
+    for k, (t0, (f, ss, cx, hf, fx, yoff, fit, fz)) in enumerate(shots):
         t1 = shots[k + 1][0] if k + 1 < len(shots) else D
         n = fr(t1) - fr(t0); d = n / 30
         ins += ["-ss", str(ss), "-t", f"{d + 0.2:.3f}", "-i", F + f + ".mp4"]
         ch = round(1080 * hf / 2) * 2; cw = round(ch * 9 / 16 / 2) * 2
         x = min(max(0, round(1920 * cx - cw / 2)), 1920 - cw)
-        z = f"1.04+0.07*on/{n}+0.10*max(0,1-on/6)"
+        z = f"1.0+0.05*on/{n}+0.06*max(0,1-on/5)"
         y = min(round(1080 * yoff / 2) * 2, 1080 - ch)
+        pre = f"trim=end_frame=1,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={d + 0.3:.3f}," if fz else ""
         if fit:
-            chain = (f"[{k}:v]fps=30,split=2[fa{k}][fb{k}];[fa{k}]scale=-2:1920,crop=1080:1920,boxblur=30:3,eq=brightness=-0.15[bgb{k}];"
+            chain = (f"[{k}:v]{pre}fps=30,split=2[fa{k}][fb{k}];[fa{k}]scale=-2:1920,crop=1080:1920,boxblur=40:4,eq=brightness=-0.08:saturation=1.2[bgb{k}];"
                      f"[fb{k}]scale=1080:-2:flags=lanczos[fg{k}];[bgb{k}][fg{k}]overlay=0:(H-h)/2,scale=2160:3840:flags=lanczos,"
                      f"zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,setsar=1")
         else:
-            chain = (f"[{k}:v]fps=30,crop={cw}:{ch}:{x}:{y},scale=2160:3840:flags=lanczos,"
+            chain = (f"[{k}:v]{pre}fps=30,crop={cw}:{ch}:{x}:{y},scale=2160:3840:flags=lanczos,"
                      f"zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,setsar=1")
         if fx: chain += "," + fx
         chain += f",eq=contrast=1.07:saturation=1.18,unsharp=5:5:0.6,trim=end_frame={n},setpts=PTS-STARTPTS[s{k}]"
