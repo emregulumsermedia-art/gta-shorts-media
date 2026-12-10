@@ -63,6 +63,22 @@ def build(spec):
         tl_ = spec["toplabel"]
         H.append(f'<div class="toplab" id="tlab">{esc(tl_["text"])}</div>')
         J.append(f'badge("#tlab",{tl_["t0"]},{tl_["t1"]});')
+    # ---------- hook title card
+    if spec.get("hook"):
+        hk = spec["hook"]
+        H.append(f'<div class="hook" id="hook"><div class="h1">{esc(hk["l1"])}</div><div class="h2"><span>{esc(hk["l2"])}</span></div></div>')
+        J.append(f'hookIn("#hook",{hk.get("t0",0.0)},{hk["t1"]});')
+    # ---------- quote cards (typewriter reveal)
+    for i, q in enumerate(spec.get("quotes", [])):
+        qid = f"q{i}"
+        lab = q.get("label", "")
+        labh = f'<div class="qlab">{esc(lab)}</div>' if lab else ""
+        H.append(f'<div class="quote" id="{qid}">{labh}<div class="qtxt" id="{qid}t">{esc(q["text"])}</div></div>')
+        J.append(f'quoteIn("#{qid}",{q["t0"]},{q["t1"]},{q.get("type", 1.0)});')
+    # ---------- progress bar
+    if spec.get("progress"):
+        H.append('<div id="pbg"></div><div id="pbar"></div>')
+        J.append(f'tl.fromTo("#pbar",{{scaleX:0}},{{scaleX:1,duration:{D},ease:"none",immediateRender:false}},0);')
     return D, "\n".join(H), "\n".join(J)
 
 CSS = r"""
@@ -89,6 +105,16 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:transparent}
 .ptxt{font-weight:900;font-size:44px;line-height:1.1;text-transform:uppercase}
 .psub{font-weight:800;font-size:32px;color:#FFD43B;margin-top:4px;text-transform:uppercase}
 #flash{position:absolute;inset:0;background:#fff;opacity:0}
+#pbg{position:absolute;left:0;right:0;top:0;height:12px;background:rgba(0,0,0,.45)}
+#pbar{position:absolute;left:0;right:0;top:0;height:12px;background:linear-gradient(90deg,#FFD43B,#FF8A00);transform-origin:0 50%;transform:scaleX(0);box-shadow:0 0 18px rgba(255,180,0,.8)}
+.hook{position:absolute;left:50px;right:50px;top:300px;text-align:center;opacity:0}
+.hook .h1{font-weight:900;font-size:118px;line-height:1;color:#fff;-webkit-text-stroke:16px #000;paint-order:stroke fill;filter:drop-shadow(0 8px 0 #000);letter-spacing:-.01em}
+.hook .h2{margin-top:18px}
+.hook .h2 span{display:inline-block;font-weight:900;font-size:64px;color:#000;background:#FFD43B;padding:12px 28px 8px;border-radius:12px;transform:rotate(-2deg);box-shadow:0 10px 0 rgba(0,0,0,.7)}
+.quote{position:absolute;left:70px;right:70px;top:310px;opacity:0;background:rgba(8,8,10,.86);border-left:12px solid #FF3B3B;border-radius:18px;padding:26px 34px 30px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.qlab{font-weight:900;font-size:30px;letter-spacing:.14em;color:#FF3B3B;margin-bottom:10px}
+.qlab::before{content:"";display:inline-block;width:20px;height:20px;border-radius:50%;background:#FF3B3B;margin-right:14px;vertical-align:1px;box-shadow:0 0 14px #FF3B3B}
+.qtxt{font-weight:800;font-style:italic;font-size:54px;line-height:1.15;color:#fff;clip-path:inset(0 100% 0 0)}
 """
 
 def page(D, body, js):
@@ -121,6 +147,16 @@ function badge(sel,a,b){{
 function pinIn(sel,a,b){{
   tl.fromTo(sel,{{opacity:0,x:-80}},{{opacity:1,x:0,duration:.25,ease:"power3.out",immediateRender:false}},a);
   tl.to(sel,{{opacity:0,x:-40,duration:.15}},b-0.15);
+}}
+function hookIn(sel,a,b){{
+  tl.fromTo(sel,{{opacity:0,scale:1.6}},{{opacity:1,scale:1,duration:.25,ease:"back.out(1.8)",immediateRender:false}},a);
+  tl.fromTo(sel+" .h2 span",{{scale:0,rotation:-12}},{{scale:1,rotation:-2,duration:.3,ease:"back.out(2.5)",immediateRender:false}},a+0.18);
+  tl.to(sel,{{opacity:0,scale:.9,duration:.15}},b-0.15);
+}}
+function quoteIn(sel,a,b,ty){{
+  tl.fromTo(sel,{{opacity:0,y:-30}},{{opacity:1,y:0,duration:.22,ease:"power3.out",immediateRender:false}},a);
+  tl.fromTo(sel+"t",{{clipPath:"inset(0 100% 0 0)"}},{{clipPath:"inset(0 0% 0 0)",duration:ty,ease:"none",immediateRender:false}},a+0.1);
+  tl.to(sel,{{opacity:0,y:-20,duration:.15}},b-0.15);
 }}
 function flash(a){{
   tl.fromTo("#flash",{{opacity:0}},{{opacity:.75,duration:.05,immediateRender:false}},a-0.02);

@@ -94,10 +94,40 @@ SHOTS = {
   (49.31, c("ghostin", 9.5, 0.5, 0.84, fx="eq=gamma=1.3:contrast=1.1")),
  ],
 }
-DUR = {"v10": 36.4, "v6": 31.6, "v7": 52.9, "v9": 34.9}
-VO = {"v10": "/home/claude/vo2/money2_b.mp3", "v9": "/home/claude/vo2/money_b.mp3", "v6": "/home/claude/vo2/vader2_b.mp3", "v7": "/home/claude/vo2/creepy_b.mp3"}
-MUSIC = {"v10": "/home/claude/build/music/dark37.wav", "v9": "/home/claude/build/music/dark36.wav", "v6": "/home/claude/build/music/dark.wav", "v7": "/home/claude/build/music/eerie.wav"}
-SFX = {"v10": "/home/claude/build/music/sfx_v10.wav", "v9": "/home/claude/build/music/sfx_v9.wav", "v6": "/home/claude/build/music/sfx_v6.wav", "v7": "/home/claude/build/music/sfx_v7.wav"}
+
+FLICK = "eq=eval=frame:brightness='-0.28+0.22*gt(mod(t,0.9),0.45)'"
+FADE = "eq=eval=frame:brightness='-0.75*min(1,t/1.5)'"
+RED = "colorbalance=rs=0.35:rm=0.15:bs=-0.1"
+LHG = "eq=gamma=1.7:contrast=1.05"
+WARM = "colorbalance=rs=0.18:rm=0.08:bs=-0.05"
+SHOTS["v11"] = [
+  (0.00, c("r_marsh", 28.5)),
+  (1.70, c("r_map", 3.0)),
+  (3.50, c("r_marsh", 30.6)),
+  (5.07, c("r_carradio", 2.3, 0.5, 0.42, fz=True)),
+  (7.30, c("r_carradio", 2.3, fit=True, fz=True)),
+  (9.53, c("r_marsh", 16.0)),
+  (12.05, c("r_marsh", 20.2)),
+  (15.00, c("r_map", 0.8)),
+  (16.93, c("r_map", 4.6)),
+  (18.89, c("r_map", 9.0, fx=FADE)),
+  (21.16, c("r_marsh", 31.4)),
+  (22.84, c("r_fog", 6.0, 0.5, 0.84)),
+  (25.35, c("r_lhnight", 3.6, fit=True, fx=LHG)),
+  (26.93, c("r_lhnight", 5.2, fit=True, fx=LHG + "," + WARM)),
+  (28.89, c("r_lhnight", 7.2, 0.36, fx=LHG + "," + FADE)),
+  (31.73, c("r_lhnight", 9.4, 0.38, fx=LHG + "," + FLICK)),
+  (35.54, c("r_lhkeys", 0.6, 0.22, 0.72, fx=NIGHT + "," + WARM)),
+  (37.80, c("r_fog", 8.0, 0.5, 0.84)),
+  (39.85, c("r_marsh", 2.0)),
+  (41.68, c("r_map", 5.5)),
+  (43.22, c("r_marsh", 33.2)),
+]
+
+DUR = {"v11": 46.2, "v10": 36.4, "v6": 31.6, "v7": 52.9, "v9": 34.9}
+VO = {"v11": "/home/claude/vo2/radio_f.mp3", "v10": "/home/claude/vo2/money2_b.mp3", "v9": "/home/claude/vo2/money_b.mp3", "v6": "/home/claude/vo2/vader2_b.mp3", "v7": "/home/claude/vo2/creepy_b.mp3"}
+MUSIC = {"v11": "/home/claude/build/music/eerie47.wav", "v10": "/home/claude/build/music/dark37.wav", "v9": "/home/claude/build/music/dark36.wav", "v6": "/home/claude/build/music/dark.wav", "v7": "/home/claude/build/music/eerie.wav"}
+SFX = {"v11": "/home/claude/build/music/sfx_v11.wav", "v10": "/home/claude/build/music/sfx_v10.wav", "v9": "/home/claude/build/music/sfx_v9.wav", "v6": "/home/claude/build/music/sfx_v6.wav", "v7": "/home/claude/build/music/sfx_v7.wav"}
 
 def run(key):
     shots = SHOTS[key]; D = DUR[key]
