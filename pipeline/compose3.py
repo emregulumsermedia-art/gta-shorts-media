@@ -124,10 +124,40 @@ SHOTS["v11"] = [
   (43.22, c("r_marsh", 33.2)),
 ]
 
-DUR = {"v11": 46.2, "v10": 36.4, "v6": 31.6, "v7": 52.9, "v9": 34.9}
-VO = {"v11": "/home/claude/vo2/radio_f.mp3", "v10": "/home/claude/vo2/money2_b.mp3", "v9": "/home/claude/vo2/money_b.mp3", "v6": "/home/claude/vo2/vader2_b.mp3", "v7": "/home/claude/vo2/creepy_b.mp3"}
-MUSIC = {"v11": "/home/claude/build/music/eerie47.wav", "v10": "/home/claude/build/music/dark37.wav", "v9": "/home/claude/build/music/dark36.wav", "v6": "/home/claude/build/music/dark.wav", "v7": "/home/claude/build/music/eerie.wav"}
-SFX = {"v11": "/home/claude/build/music/sfx_v11.wav", "v10": "/home/claude/build/music/sfx_v10.wav", "v9": "/home/claude/build/music/sfx_v9.wav", "v6": "/home/claude/build/music/sfx_v6.wav", "v7": "/home/claude/build/music/sfx_v7.wav"}
+SHOTS["v12"] = [
+  (0.00, c("b_windtire", 2.0)),
+  (2.94, c("b_gaunttest", 3.2)),
+  (5.11, c("b_zorr", 3.0)),
+  (7.56, c("b_zorr", 10.3)),
+  (8.61, c("b_zorr", 12.0)),
+  (10.38, c("b_zorrglass", 7.0)),
+  (11.25, c("b_zorrtire", 6.5)),
+  (12.69, c("b_zorr", 18.2)),
+  (14.72, c("b_stal", 19.0, 0.5, 0.78)),
+  (17.67, c("b_stal", 14.0, 0.5, 0.78)),
+  (19.82, c("b_stal", 10.6, 0.45, 0.78)),
+  (23.38, c("b_stal", 12.2, 0.45, 0.78)),
+  (25.13, c("b_stal", 20.0, 0.5, 0.78)),
+  (27.41, c("b_wind", 15.0)),
+  (29.36, c("b_wind", 7.2)),
+  (31.00, c("b_wind", 13.0)),
+  (32.41, c("b_windtire", 2.3)),
+  (34.04, c("b_windtire", 6.0)),
+  (35.43, c("b_windtire", 0.0)),
+  (36.80, c("b_gaunt", 13.0)),
+  (39.22, c("b_gaunt", 8.0)),
+  (40.48, c("b_gaunt", 6.0)),
+  (42.76, c("b_gaunttest", 3.0)),
+  (44.41, c("b_zorrtire", 3.0)),
+  (45.85, c("b_gaunt", 12.0)),
+]
+
+DUR = {"v12": 48.2, "v11": 46.2, "v10": 36.4, "v6": 31.6, "v7": 52.9, "v9": 34.9}
+VO = {"v12": "/home/claude/vo2/bullet_f.mp3", "v11": "/home/claude/vo2/radio_f.mp3", "v10": "/home/claude/vo2/money2_b.mp3", "v9": "/home/claude/vo2/money_b.mp3", "v6": "/home/claude/vo2/vader2_b.mp3", "v7": "/home/claude/vo2/creepy_b.mp3"}
+# in-game audio bed: (wav from gameaudio.py, [(t0,t1) windows verified free of creator commentary], gain)
+GAME = {"v12": ("/home/claude/build/music/game_v12.wav", [(0.0, 2.94), (32.41, 34.04), (35.43, 36.8), (44.41, 45.85)], 0.85)}
+MUSIC = {"v12": "/home/claude/build/music/dark49.wav", "v11": "/home/claude/build/music/eerie47.wav", "v10": "/home/claude/build/music/dark37.wav", "v9": "/home/claude/build/music/dark36.wav", "v6": "/home/claude/build/music/dark.wav", "v7": "/home/claude/build/music/eerie.wav"}
+SFX = {"v12": "/home/claude/build/music/sfx_v12.wav", "v11": "/home/claude/build/music/sfx_v11.wav", "v10": "/home/claude/build/music/sfx_v10.wav", "v9": "/home/claude/build/music/sfx_v9.wav", "v6": "/home/claude/build/music/sfx_v6.wav", "v7": "/home/claude/build/music/sfx_v7.wav"}
 
 def run(key):
     shots = SHOTS[key]; D = DUR[key]
@@ -155,10 +185,12 @@ def run(key):
     n = len(shots)
     fl.append("".join(f"[s{k}]" for k in range(n)) + f"concat=n={n}:v=1:a=0[bg]")
     ins += ["-i", f"/home/claude/build/ov_{key}.mov", "-i", VO[key], "-i", MUSIC[key], "-i", SFX[key]]
+    if key in GAME: ins += ["-i", GAME[key][0]]
     fl.append(f"[{n+1}:a]apad=whole_dur={D:.3f},asplit=2[v1][v2];"
               f"[{n+2}:a]atrim=0:{D:.3f},volume=0.30,lowpass=f=9000[mv];[mv][v2]sidechaincompress=threshold=0.04:ratio=5:attack=15:release=350[md];"
               f"[{n+3}:a]atrim=0:{D:.3f},volume=0.55[sx];"
-              f"[v1][md][sx]amix=inputs=3:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
+              + (f"[{n+4}:a]atrim=0:{D:.3f},volume='if(" + "+".join(f"between(t,{a},{b})" for a,b in GAME[key][1]) + f",{GAME[key][2]},0)':eval=frame[gm];" if key in GAME else "")
+              + f"[v1][md][sx]{'[gm]' if key in GAME else ''}amix=inputs={4 if key in GAME else 3}:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
     fl.append(f"[bg][{n}:v]overlay=0:0:format=auto,format=yuv420p[out]")
     out = f"/home/claude/build/GTA6_Short_{key}.mp4"
     cmd = ["ffmpeg", "-loglevel", "error", "-y", *ins, "-filter_complex", ";".join(fl), "-map", "[out]", "-map", "[aout]",
