@@ -152,12 +152,43 @@ SHOTS["v12"] = [
   (45.85, c("b_gaunt", 12.0)),
 ]
 
-DUR = {"v12": 48.2, "v11": 46.2, "v10": 36.4, "v6": 31.6, "v7": 52.9, "v9": 34.9}
-VO = {"v12": "/home/claude/vo2/bullet_f.mp3", "v11": "/home/claude/vo2/radio_f.mp3", "v10": "/home/claude/vo2/money2_b.mp3", "v9": "/home/claude/vo2/money_b.mp3", "v6": "/home/claude/vo2/vader2_b.mp3", "v7": "/home/claude/vo2/creepy_b.mp3"}
+LIFT = "eq=gamma=1.45:contrast=1.04:saturation=0.92"
+LIFT2 = "eq=gamma=1.8:contrast=1.06:saturation=0.9"
+SHOTS["v13"] = [
+  (0.00, c("k_door", 1.2, fx=LIFT)),
+  (2.08, c("k_corpse2", 10.3, 0.42, fx=LIFT2)),
+  (4.28, c("k_merle", 4.5, 0.5, 0.74)),
+  (6.41, c("k_merle", 8.3, 0.5, 0.74)),
+  (7.49, c("k_chamber", 9.0, 0.5, 0.74)),
+  (9.22, c("k_chamber", 9.5, 0.5, 0.74)),
+  (10.50, c("k_board", 2.2, 0.5, 0.74, fx=LIFT)),
+  (12.02, c("k_board", 8.4, 0.5, 0.74, fx=LIFT2)),
+  (13.57, c("k_board", 9.6, 0.5, 0.74, fx=LIFT2, fz=True)),
+  (17.09, c("k_keypad", 2.0, 0.5, 0.9, yoff=0.07)),
+  (18.74, c("k_woods", 2.5)),
+  (20.97, c("k_woods", 14.5)),
+  (22.74, c("k_keypad", 15.2)),
+  (24.99, c("k_bodies", 8.6, 0.5, 0.74, fx=LIFT)),
+  (26.59, c("k_corpse3", 12.8, 0.55, fx=LIFT2)),
+  (27.56, c("k_corpse2", 11.0, 0.42, fx=LIFT2)),
+  (28.64, c("k_corpse3", 11.2, 0.62, fx=LIFT2)),
+  (29.96, c("k_chamber", 16.2, 0.32, 0.74, fx=LIFT)),
+  (31.41, c("k_board", 0.2, 0.45, 0.74, fx=LIFT)),
+  (33.30, c("k_chamber", 5.5, 0.5, 0.74, fx=LIFT)),
+  (34.78, c("k_chamber", 12.0, 0.5, 0.74, fx=LIFT)),
+  (37.77, c("k_chamber", 16.6, 0.32, 0.74, fx=LIFT)),
+  (39.91, c("k_ladder", 25.6, 0.45, fx=LIFT2)),
+  (42.09, c("k_door", 3.2, fx=LIFT)),
+]
+
+DUR = {"v13": 44.0, "v12": 48.2, "v11": 46.2, "v10": 36.4, "v6": 31.6, "v7": 52.9, "v9": 34.9}
+VO = {"v13": "/home/claude/vo2/bunker_f.mp3", "v12": "/home/claude/vo2/bullet_f.mp3", "v11": "/home/claude/vo2/radio_f.mp3", "v10": "/home/claude/vo2/money2_b.mp3", "v9": "/home/claude/vo2/money_b.mp3", "v6": "/home/claude/vo2/vader2_b.mp3", "v7": "/home/claude/vo2/creepy_b.mp3"}
 # in-game audio bed: (wav from gameaudio.py, [(t0,t1) windows verified free of creator commentary], gain)
-GAME = {"v12": ("/home/claude/build/music/game_v12.wav", [(0.0, 2.94), (32.41, 34.04), (35.43, 36.8), (44.41, 45.85)], 0.85)}
-MUSIC = {"v12": "/home/claude/build/music/dark49.wav", "v11": "/home/claude/build/music/eerie47.wav", "v10": "/home/claude/build/music/dark37.wav", "v9": "/home/claude/build/music/dark36.wav", "v6": "/home/claude/build/music/dark.wav", "v7": "/home/claude/build/music/eerie.wav"}
-SFX = {"v12": "/home/claude/build/music/sfx_v12.wav", "v11": "/home/claude/build/music/sfx_v11.wav", "v10": "/home/claude/build/music/sfx_v10.wav", "v9": "/home/claude/build/music/sfx_v9.wav", "v6": "/home/claude/build/music/sfx_v6.wav", "v7": "/home/claude/build/music/sfx_v7.wav"}
+GAME = {"v13": ("/home/claude/build/music/game_v13.wav", [(0.0, 4.28), (17.2, 18.7), (19.3, 20.95), (27.56, 28.64), (39.91, 44.0)], 0.8), "v12": ("/home/claude/build/music/game_v12.wav", [(0.0, 2.94), (32.41, 34.04), (35.43, 36.8), (44.41, 45.85)], 0.85)}
+# global finishing pass on the footage (under the overlay): grade, grain, vignette
+POST = {"v13": "colorbalance=rs=-0.06:gs=0.02:bs=0.05:rh=-0.03:bh=0.04,curves=master='0/0.03 0.5/0.48 1/0.97',noise=alls=9:allf=t,vignette=angle=PI/4.2"}
+MUSIC = {"v13": "/home/claude/build/music/eerie45.wav", "v12": "/home/claude/build/music/dark49.wav", "v11": "/home/claude/build/music/eerie47.wav", "v10": "/home/claude/build/music/dark37.wav", "v9": "/home/claude/build/music/dark36.wav", "v6": "/home/claude/build/music/dark.wav", "v7": "/home/claude/build/music/eerie.wav"}
+SFX = {"v13": "/home/claude/build/music/sfx_v13.wav", "v12": "/home/claude/build/music/sfx_v12.wav", "v11": "/home/claude/build/music/sfx_v11.wav", "v10": "/home/claude/build/music/sfx_v10.wav", "v9": "/home/claude/build/music/sfx_v9.wav", "v6": "/home/claude/build/music/sfx_v6.wav", "v7": "/home/claude/build/music/sfx_v7.wav"}
 
 def run(key):
     shots = SHOTS[key]; D = DUR[key]
@@ -183,7 +214,7 @@ def run(key):
         chain += f",eq=contrast=1.07:saturation=1.18,unsharp=5:5:0.6,trim=end_frame={n},setpts=PTS-STARTPTS[s{k}]"
         fl.append(chain)
     n = len(shots)
-    fl.append("".join(f"[s{k}]" for k in range(n)) + f"concat=n={n}:v=1:a=0[bg]")
+    fl.append("".join(f"[s{k}]" for k in range(n)) + f"concat=n={n}:v=1:a=0" + (f",{POST[key]}" if key in POST else "") + "[bg]")
     ins += ["-i", f"/home/claude/build/ov_{key}.mov", "-i", VO[key], "-i", MUSIC[key], "-i", SFX[key]]
     if key in GAME: ins += ["-i", GAME[key][0]]
     fl.append(f"[{n+1}:a]apad=whole_dur={D:.3f},asplit=2[v1][v2];"
