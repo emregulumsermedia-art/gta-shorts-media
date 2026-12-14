@@ -82,6 +82,9 @@ def build(spec):
     # ---------- theme
     th = spec.get("theme", {})
     acc = th.get("accent", "#3BFF6F")
+    if th.get("accent") and th["accent"] != "#7CFF4F":
+        a_ = th["accent"]
+        H.append(f'<style>.ft2{{color:{a_}}}.step .sn{{background:{a_}}}.step .stx{{border-color:{a_}}}.subj.hot{{border-color:{a_};box-shadow:0 0 40px {a_}66,0 12px 30px rgba(0,0,0,.6)}}.subj.hot .sname{{color:{a_}}}.kd span{{color:{a_}}}.klab{{color:{a_}}}</style>')
     if th.get("bar"):
         H.append(f'<style>#pbar{{background:{th["bar"]};box-shadow:0 0 18px {th.get("glow","rgba(124,255,79,.7)")}}}</style>')
     # ---------- CCTV/HUD frame
