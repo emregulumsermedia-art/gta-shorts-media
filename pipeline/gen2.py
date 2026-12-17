@@ -112,7 +112,7 @@ def build(spec):
         kid = f"kp{i}"
         boxes = "".join(f'<div class="kd" id="{kid}d{j}"><span>{esc(d)}</span></div>' for j,(d,_) in enumerate(kp["digits"]))
         lab = esc(kp.get("label","ACCESS CODE"))
-        H.append(f'<div class="kpad" id="{kid}"><div class="klab">{lab}</div><div class="krow">{boxes}</div><div class="kok" id="{kid}ok">{esc(kp.get("ok","ACCESS GRANTED"))}</div></div>')
+        H.append(f'<div class="kpad {kp.get("cls","")}" id="{kid}"><div class="klab">{lab}</div><div class="krow">{boxes}</div><div class="kok" id="{kid}ok">{esc(kp.get("ok","ACCESS GRANTED"))}</div></div>')
         J.append(f'kpIn("#{kid}",{kp["t0"]},{kp["t1"]});')
         for j,(d,t) in enumerate(kp["digits"]):
             J.append(f'kdIn("#{kid}d{j}",{t});')
@@ -187,6 +187,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:transparent}
 .krow{display:flex;justify-content:center;gap:22px}
 .kd{width:150px;height:190px;border-radius:20px;background:rgba(6,12,6,.86);border:5px solid rgba(124,255,79,.35);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .kd span{font-family:'DejaVu Sans Mono',monospace;font-weight:700;font-size:130px;color:#7CFF4F;opacity:0;text-shadow:0 0 26px rgba(124,255,79,.9)}
+.kpad.six .krow{gap:14px}.kpad.six .kd{width:150px;height:180px}.kpad.six .kd span{font-size:118px}.kpad.wide .kd{width:230px}.kpad.wide .kd span{font-size:118px}
 .kok{margin-top:20px;display:inline-block;font-weight:900;font-size:40px;letter-spacing:.16em;color:#000;background:#7CFF4F;padding:10px 26px 6px;border-radius:10px;opacity:0}
 .subj{position:absolute;left:90px;right:90px;opacity:0;display:flex;align-items:center;gap:22px;background:rgba(10,10,10,.88);border:4px solid rgba(255,255,255,.85);border-radius:18px;padding:20px 28px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .subj .stag{font-family:'DejaVu Sans Mono',monospace;font-weight:700;font-size:30px;color:#9aa;letter-spacing:.08em;white-space:nowrap}
