@@ -228,14 +228,28 @@ SHOTS["v15"] = [
   (39.72, c("l_zoomc", 2.0, fit=True)),
 ]
 
-DUR = {"v15": 42.2, "v14": 38.7, "v13": 44.0, "v12": 48.2, "v11": 46.2, "v10": 36.4, "v6": 31.6, "v7": 52.9, "v9": 34.9}
-VO = {"v15": "/home/claude/vo2/liberty_f.mp3", "v14": "/home/claude/vo2/capri_f.mp3", "v13": "/home/claude/vo2/bunker_f.mp3", "v12": "/home/claude/vo2/bullet_f.mp3", "v11": "/home/claude/vo2/radio_f.mp3", "v10": "/home/claude/vo2/money2_b.mp3", "v9": "/home/claude/vo2/money_b.mp3", "v6": "/home/claude/vo2/vader2_b.mp3", "v7": "/home/claude/vo2/creepy_b.mp3"}
+SHOTS["v16"] = [
+    (0.0,  c("s_jump", 2.5, cx=0.70)),
+    (4.4,  c("s_car", 6.0, cx=0.55)),
+    (9.4,  c("s_cross", 6.0, cx=0.5)),
+    (12.0, c("s_trail", 7.0, cx=0.55)),
+    (14.0, c("s_cross", 15.0, cx=0.5)),
+    (16.4, c("s_spore", 0.3, cx=0.48)),
+    (19.4, c("s_spore", 6.0, cx=0.42)),
+    (23.4, c("s_effigy", 15.0, cx=0.5)),
+    (25.6, c("s_spore", 16.2, cx=0.45)),
+    (27.4, c("s_tv", 16.1, cx=0.47, hf=0.78, yoff=0.12)),
+    (30.7, c("s_cross", 17.5, cx=0.5)),
+    (35.6, c("s_effigy", 0.2, cx=0.45)),
+]
+DUR = {"v16": 37.8, "v15": 42.2, "v14": 38.7, "v13": 44.0, "v12": 48.2, "v11": 46.2, "v10": 36.4, "v6": 31.6, "v7": 52.9, "v9": 34.9}
+VO = {"v16": "/home/claude/vo2/skunk_f.mp3", "v15": "/home/claude/vo2/liberty_f.mp3", "v14": "/home/claude/vo2/capri_f.mp3", "v13": "/home/claude/vo2/bunker_f.mp3", "v12": "/home/claude/vo2/bullet_f.mp3", "v11": "/home/claude/vo2/radio_f.mp3", "v10": "/home/claude/vo2/money2_b.mp3", "v9": "/home/claude/vo2/money_b.mp3", "v6": "/home/claude/vo2/vader2_b.mp3", "v7": "/home/claude/vo2/creepy_b.mp3"}
 # in-game audio bed: (wav from gameaudio.py, [(t0,t1) windows verified free of creator commentary], gain)
-GAME = {"v15": ("/home/claude/build/music/game_v15.wav", [(2.4, 4.6)], 0.7), "v14": ("/home/claude/build/music/game_v14.wav", [(4.6, 6.1), (11.7, 14.3), (18.9, 19.9), (32.6, 33.7)], 0.8), "v13": ("/home/claude/build/music/game_v13.wav", [(0.0, 4.28), (17.2, 18.7), (19.3, 20.95), (27.56, 28.64), (39.91, 44.0)], 0.8), "v12": ("/home/claude/build/music/game_v12.wav", [(0.0, 2.94), (32.41, 34.04), (35.43, 36.8), (44.41, 45.85)], 0.85)}
+GAME = {"v16": ("/home/claude/build/music/game_v16.wav", [(3.4, 4.2), (14.9, 19.1), (33.1, 34.9)], 0.7), "v15": ("/home/claude/build/music/game_v15.wav", [(2.4, 4.6)], 0.7), "v14": ("/home/claude/build/music/game_v14.wav", [(4.6, 6.1), (11.7, 14.3), (18.9, 19.9), (32.6, 33.7)], 0.8), "v13": ("/home/claude/build/music/game_v13.wav", [(0.0, 4.28), (17.2, 18.7), (19.3, 20.95), (27.56, 28.64), (39.91, 44.0)], 0.8), "v12": ("/home/claude/build/music/game_v12.wav", [(0.0, 2.94), (32.41, 34.04), (35.43, 36.8), (44.41, 45.85)], 0.85)}
 # global finishing pass on the footage (under the overlay): grade, grain, vignette
-POST = {"v15": "colorbalance=rs=0.04:gs=0.01:bs=-0.03,curves=master='0/0.02 0.5/0.5 1/0.97',noise=alls=7:allf=t,vignette=angle=PI/4.5", "v14": "colorbalance=rs=0.03:bs=0.05:rh=0.04:bh=-0.02,curves=master='0/0.02 0.5/0.5 1/0.97',noise=alls=7:allf=t,vignette=angle=PI/4.5", "v13": "colorbalance=rs=-0.06:gs=0.02:bs=0.05:rh=-0.03:bh=0.04,curves=master='0/0.03 0.5/0.48 1/0.97',noise=alls=9:allf=t,vignette=angle=PI/4.2"}
-MUSIC = {"v15": "/home/claude/build/music/eerie45.wav", "v14": "/home/claude/build/music/dark40.wav", "v13": "/home/claude/build/music/eerie45.wav", "v12": "/home/claude/build/music/dark49.wav", "v11": "/home/claude/build/music/eerie47.wav", "v10": "/home/claude/build/music/dark37.wav", "v9": "/home/claude/build/music/dark36.wav", "v6": "/home/claude/build/music/dark.wav", "v7": "/home/claude/build/music/eerie.wav"}
-SFX = {"v15": "/home/claude/build/music/sfx_v15.wav", "v14": "/home/claude/build/music/sfx_v14.wav", "v13": "/home/claude/build/music/sfx_v13.wav", "v12": "/home/claude/build/music/sfx_v12.wav", "v11": "/home/claude/build/music/sfx_v11.wav", "v10": "/home/claude/build/music/sfx_v10.wav", "v9": "/home/claude/build/music/sfx_v9.wav", "v6": "/home/claude/build/music/sfx_v6.wav", "v7": "/home/claude/build/music/sfx_v7.wav"}
+POST = {"v16": "colorbalance=rs=-0.02:gs=0.04:bs=-0.02:gh=0.02,curves=master='0/0.02 0.5/0.49 1/0.97',noise=alls=8:allf=t,vignette=angle=PI/4.3", "v15": "colorbalance=rs=0.04:gs=0.01:bs=-0.03,curves=master='0/0.02 0.5/0.5 1/0.97',noise=alls=7:allf=t,vignette=angle=PI/4.5", "v14": "colorbalance=rs=0.03:bs=0.05:rh=0.04:bh=-0.02,curves=master='0/0.02 0.5/0.5 1/0.97',noise=alls=7:allf=t,vignette=angle=PI/4.5", "v13": "colorbalance=rs=-0.06:gs=0.02:bs=0.05:rh=-0.03:bh=0.04,curves=master='0/0.03 0.5/0.48 1/0.97',noise=alls=9:allf=t,vignette=angle=PI/4.2"}
+MUSIC = {"v16": "/home/claude/build/music/eerie38.wav", "v15": "/home/claude/build/music/eerie45.wav", "v14": "/home/claude/build/music/dark40.wav", "v13": "/home/claude/build/music/eerie45.wav", "v12": "/home/claude/build/music/dark49.wav", "v11": "/home/claude/build/music/eerie47.wav", "v10": "/home/claude/build/music/dark37.wav", "v9": "/home/claude/build/music/dark36.wav", "v6": "/home/claude/build/music/dark.wav", "v7": "/home/claude/build/music/eerie.wav"}
+SFX = {"v16": "/home/claude/build/music/sfx_v16.wav", "v15": "/home/claude/build/music/sfx_v15.wav", "v14": "/home/claude/build/music/sfx_v14.wav", "v13": "/home/claude/build/music/sfx_v13.wav", "v12": "/home/claude/build/music/sfx_v12.wav", "v11": "/home/claude/build/music/sfx_v11.wav", "v10": "/home/claude/build/music/sfx_v10.wav", "v9": "/home/claude/build/music/sfx_v9.wav", "v6": "/home/claude/build/music/sfx_v6.wav", "v7": "/home/claude/build/music/sfx_v7.wav"}
 
 def run(key):
     shots = SHOTS[key]; D = DUR[key]
